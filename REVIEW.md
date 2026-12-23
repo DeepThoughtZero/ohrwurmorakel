@@ -4,7 +4,7 @@ Stand: 23.12.2026 · geprüfter Commit: `6fde1e7` · Umfang: `index.html`, `tool
 
 ## Fazit
 
-Das Spiel ist in gutem Zustand: Der normale Ablauf (Abspielen → Auflösen → Nächster Song) funktioniert fehlerfrei, das Layout hält auch die längsten Titel bei 320 px Breite aus, und die Daten sind formal sauber. Die Schwächen liegen in den Randfällen: langsames Netz, defekte Videos und Einstellungen, die mitten im Song geändert werden. Dort kann das Spiel einen anderen Song abspielen, als es auflöst.
+Das Spiel ist in gutem Zustand: Der normale Ablauf (Abspielen → Auflösen → Nächster Song) funktioniert fehlerfrei, das Layout kommt mit den längsten Titeln gut zurecht, und die Daten sind formal sauber. Die Schwächen liegen in den Randfällen: langsames Netz, defekte Videos und Einstellungen, die mitten im Song geändert werden. Dort kann das Spiel einen anderen Song abspielen, als es auflöst.
 
 **Diese fünf Punkte zuerst beheben:**
 
@@ -14,7 +14,7 @@ Das Spiel ist in gutem Zustand: Der normale Ablauf (Abspielen → Auflösen → 
 4. [A4](#a4) – Abgeschaltete Timer laufen weiter und beenden trotzdem die Runde.
 5. [D1](#d1) – Auf den Jahreskärtchen fehlen 1955 und 1969, dafür steht 1979 auf der falschen Seite.
 
-> **Update 23.12.2026:** A1 bis A10 sind behoben, W1 ist dabei mit erledigt. Die Befunde unten beschreiben den Stand *vor* der Korrektur, auch die Zeilennummern beziehen sich auf `6fde1e7`. Geprüft mit 41 Browser-Szenarien und nachgebauter YouTube-API, dazu ein Durchlauf mit dem echten Player bis zum Puffern. Offen: ein Test mit hörbarer Musik und mit Werbung (A3).
+> **Update 23.12.2026:** A1 bis A10, B1 bis B10 und W1 sind behoben. Die Befunde unten beschreiben den Stand *vor* der Korrektur, auch die Zeilennummern beziehen sich auf `6fde1e7`. Geprüft mit 59 Browser-Szenarien und nachgebauter YouTube-API, dazu ein Durchlauf mit dem echten Player bis zum Puffern. Offen: Tests mit hörbarer Musik, mit Werbung (A3) und auf echten Geräten.
 
 ## So wurde geprüft
 
@@ -158,7 +158,14 @@ Jede Änderung mischt neu, springt auf Song 1 und bricht den laufenden Song ab. 
 
 ---
 
-## B. Bedienung, Barrierefreiheit, Technik
+## B. Bedienung, Barrierefreiheit, Technik – ✅ behoben
+
+Umsetzung, soweit sie vom Vorschlag abweicht oder darüber hinausgeht:
+
+- **B2:** Alles Spielrelevante passt quer ab 568 × 320 auf den Bildschirm, auch mit beiden Timern. Dasselbe gilt jetzt für Laptops mit 1280 × 800, dort waren die Knöpfe mit Timern abgeschnitten.
+- **B7:** Der Schalter steht im Tab „Timer“, der deshalb jetzt „Optionen“ heißt. Platte und Equalizer bewegen sich weiter, weil sie zeigen, dass Musik läuft.
+- **B10:** Eigenes Vorschaubild `material/og-vorschau.jpg` (1200 × 630).
+- **Zusätzlich:** Bei 320 px Breite war der Schriftzug „Ohrwurm-Orakel“ abgeschnitten, und in 54 Titeln fehlten bis zu 2 Pixel. Die erste Prüfung hatte das übersehen, weil sie ohne die Webschriften lief.
 
 | Nr. | Prio | Befund | Beleg | Vorschlag |
 |---|---|---|---|---|
@@ -185,9 +192,26 @@ Jede Änderung mischt neu, springt auf Song 1 und bricht den laufenden Song ab. 
 
 ## C. YouTube-Links
 
-> **Zwischenstand:** Die oEmbed-Prüfung aller 957 Videos läuft noch, bisher sind 830 abgefragt. Das Endergebnis wird hier ergänzt.
+Alle 957 verschiedenen Videos wurden am 23.12.2026 per oEmbed abgefragt: **955 vorhanden, 2 fehlen.** Die Zeilennummern in diesem Abschnitt beziehen sich auf `6fde1e7`.
 
-- **Defekt (bisher):** `2499` The Eagles – Hotel California (unplugged), Video `wPpLaUMMK_M` nicht mehr vorhanden.
+**Sollten ersetzt werden:**
+
+| Zeile | Song | Problem |
+|---|---|---|
+| 2499 | The Eagles – Hotel California (unplugged) | Video gelöscht (`wPpLaUMMK_M`), Song ohnehin doppelt |
+| 2950 | Heino – Das Kufsteinlied | Video gelöscht (`xUOE4HOLDfw`) |
+| 3021 | Metallica – Master of puppets (*The 80s Special*) | Video ist das ganze Album, das mit „Battery“ beginnt (`K6LA7v1PApU`) |
+| 2830 | Bob Dylan – Like a rolling stone | Coverversion der Antar Blue Band (`g1s47L8DrJ0`) |
+| 2911 | Hoffmann & Hoffmann – Himbeereis zum Frühstück | Fassung von Mickie Krause |
+
+**Bitte anhören:**
+
+- Fan-Uploads statt Originalquelle: Led Zeppelin – Stairway to heaven (`2446`, Live-Mitschnitt), Blind Guardian – The bard's song (`2713`), Procol Harum – A whiter shade of pale (`2811`), Pur – Party Mix (`2938`)
+- Andere Fassung: „Ich war noch niemals in New York“ als Medley von 2014 (Video `J1MD_-cXm-A`), „Warum hast du nicht nein gesagt“ als Club Mix (`2928`), „Rock Mi“ als Remix (`2953`)
+- 79 Videos sind laut Titel Live-Aufnahmen. Applaus oder Ansagen können den Song vorab verraten, und das Jahr passt nicht immer zur Aufnahme.
+
+Die übrigen Verdachtsmeldungen des Werkzeugs sind Fehlalarme durch Schreibweisen (S.T.S., OMD, Jeanny). Album- und Cover-Uploads stuft es dagegen als „OK“ ein. **Vorschlag:** Wörter wie „full album“, „cover“ und „medley“ im Videotitel zusätzlich melden.
+
 - **oEmbed reicht als Prüfung nicht aus** · Mittel · **Prüfen:** Von 60 Videos (59 zufällig, dazu gezielt „Thunderstruck“) meldete der echte YouTube-Player bei 18 den Fehler 150. „Thunderstruck“ (`n_GFN3a0yj0`) gehört dazu, obwohl es laut oEmbed in Ordnung ist. Der Test lief von einem Server, den YouTube den USA zuordnet. Zwei der betroffenen Videos ließen sich beim direkten Aufruf laden. Ländersperren oder vorübergehende Fehler sind also möglich, für Deutschland ist das kein Beleg.
 - **Vorschlag:** Einen Prüfmodus bauen, der die Videos im echten Player lädt, und ihn einmal von einem deutschen Anschluss laufen lassen. Zusätzlich könnte das Spiel übersprungene Songs lokal merken und als Liste anzeigen.
 
@@ -284,12 +308,13 @@ Keine Rechtsberatung, aber für eine öffentliche deutsche Seite relevant:
 2. **Material und Daten:** D1 neu erzeugen, D2 korrigieren, Regel für D3 festlegen.
 3. **Werkzeuge:** E1 und E2, bevor die nächste Playlist entsteht. Danach W5 als GitHub Action.
 4. **Datenschutz:** F1 und F2.
-5. **Komfort:** B1–B3, danach der Rest.
+5. ~~**Komfort:** B1–B10~~ ✅
+6. **Links:** die fünf Fälle aus Abschnitt C ersetzen.
 
 ## Was gut gelöst ist
 
 - Songdaten werden durchgehend mit `textContent` eingesetzt, es gibt keine Einschleusungslücke.
 - `prefers-reduced-motion` wird in CSS und JavaScript beachtet, die Lösung wird Screenreadern angesagt.
 - Keine Abhängigkeiten und kein Build, dadurch sehr wenig Wartung.
-- Lange Titel passen sich an: Alle 1002 Einträge passten bei 320, 375 und 1280 px in die Tafeln.
+- Lange Titel passen sich an: Nach der Korrektur passen alle 1002 Einträge in die Tafeln, gemessen bei fünf Bildschirmgrößen ab 320 px.
 - Die Link-Prüfung ist schonend, fortsetzbar und erkennt falsche Titel.

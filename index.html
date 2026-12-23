@@ -9,6 +9,17 @@
     <meta name="theme-color" content="#0a0720">
     <meta name="description" content="Ohrwurm-Orakel – das interaktive Musik-Quiz für Partys, Spieleabende und echte Kenner.">
     <title>Ohrwurm-Orakel</title>
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="de_DE">
+    <meta property="og:site_name" content="Ohrwurm-Orakel">
+    <meta property="og:title" content="Ohrwurm-Orakel – Das ultimative Musik-Quiz">
+    <meta property="og:description" content="Song hören, Interpret, Titel und Jahr raten, Vorhang auf! Kostenlos im Browser, ohne Installation.">
+    <meta property="og:url" content="https://deepthoughtzero.github.io/ohrwurmorakel/">
+    <meta property="og:image" content="https://deepthoughtzero.github.io/ohrwurmorakel/material/og-vorschau.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Ohrwurm-Orakel: Plattenspieler auf einer Showbühne mit Fragezeichen">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
@@ -23,7 +34,7 @@
             --bg-1: #0f0b2e;
             --ink: #f6f4ff;
             --ink-dim: rgba(246, 244, 255, 0.72);
-            --ink-faint: rgba(246, 244, 255, 0.45);
+            --ink-faint: rgba(246, 244, 255, 0.58);
             --glass: rgba(255, 255, 255, 0.055);
             --glass-strong: rgba(255, 255, 255, 0.1);
             --line: rgba(255, 255, 255, 0.12);
@@ -503,13 +514,15 @@
             position: absolute;
             inset: 0;
             z-index: 10;
-            cursor: pointer;
             overflow: hidden;
+        }
+
+        #cover.can-start {
+            cursor: pointer;
         }
 
         #cover.open {
             pointer-events: none;
-            cursor: default;
         }
 
         .curtain {
@@ -1094,8 +1107,8 @@
             cursor: pointer;
             overflow: hidden;
             isolation: isolate;
-            filter: saturate(0.25) brightness(0.5);
-            opacity: 0.6;
+            filter: saturate(0.6) brightness(0.72);
+            opacity: 0.85;
             transform: scale(0.94);
             box-shadow:
                 0 8px 22px -10px var(--btn-glow),
@@ -1121,8 +1134,8 @@
         }
 
         .game-btn:hover {
-            filter: saturate(0.7) brightness(0.8);
-            opacity: 0.85;
+            filter: saturate(0.9) brightness(0.92);
+            opacity: 1;
             transform: translateY(-2px) scale(0.96);
         }
 
@@ -1802,7 +1815,12 @@
         .modal {
             position: fixed;
             inset: 0;
-            z-index: 100;
+            width: 100%;
+            height: 100%;
+            max-width: none;
+            max-height: none;
+            border: 0;
+            color: inherit;
             display: grid;
             place-items: center;
             padding: 20px;
@@ -1810,6 +1828,14 @@
             -webkit-backdrop-filter: blur(8px);
             backdrop-filter: blur(8px);
             animation: fadeIn 0.3s ease;
+        }
+
+        .modal:not([open]) {
+            display: none;
+        }
+
+        .modal::backdrop {
+            background: none;
         }
 
         @keyframes fadeIn {
@@ -2080,6 +2106,18 @@
         }
 
         @media (max-width: 380px) {
+            .brand-title {
+                font-size: 0.9rem;
+            }
+
+            .tile-face {
+                gap: 0;
+            }
+
+            .tile-value {
+                line-height: 1.1;
+            }
+
             .brand-sub {
                 display: none;
             }
@@ -2093,6 +2131,173 @@
             :root {
                 --stage: clamp(220px, min(86vw, 44vh), 520px);
             }
+        }
+
+        /* Niedrige Laptop-Bildschirme: Knöpfe bleiben auch mit Timer-Anzeige sichtbar */
+        @media (min-width: 1040px) and (max-height: 860px) {
+            :root {
+                --stage: clamp(240px, 43vh, 520px);
+            }
+        }
+
+        /* Handy quer: Bühne links, Antworten und Knöpfe rechts */
+        @media (orientation: landscape) and (max-height: 500px) {
+            :root {
+                --stage: clamp(190px, min(42vw, 100vh - 92px), 420px);
+            }
+
+            .topbar {
+                padding-top: max(8px, env(safe-area-inset-top));
+                padding-bottom: 4px;
+            }
+
+            .brand-logo {
+                width: 34px;
+                height: 34px;
+            }
+
+            .brand-title {
+                font-size: 1.2rem;
+            }
+
+            .brand-sub,
+            .kbd-hint {
+                display: none;
+            }
+
+            .icon-btn {
+                width: 38px;
+                height: 38px;
+            }
+
+            .game {
+                display: grid;
+                grid-template-columns: auto minmax(0, 1fr);
+                grid-template-rows: repeat(5, auto);
+                align-content: center;
+                gap: 8px 20px;
+            }
+
+            .stage-frame {
+                grid-column: 1;
+                grid-row: 1 / span 5;
+                align-self: center;
+            }
+
+            .hud,
+            .status-row,
+            .progress,
+            .answer-board,
+            .controls {
+                grid-column: 2;
+                width: 100%;
+            }
+
+            .hud-chip {
+                padding-block: 3px;
+            }
+
+            .progress {
+                margin-top: -4px;
+            }
+
+            .answer-board {
+                gap: 8px;
+            }
+
+            .tile {
+                min-height: 44px;
+            }
+
+            .tile-face {
+                padding: 4px 12px;
+            }
+
+            .controls {
+                gap: 10px;
+                margin-top: 6px;
+            }
+
+            .game-btn {
+                min-height: 62px;
+                padding: 8px 4px;
+            }
+
+            .game-btn.btn-highlight {
+                transform: translateY(-2px) scale(1.06);
+            }
+        }
+
+        /* Sehr niedrige Bildschirme (kleine Handys quer) */
+        @media (orientation: landscape) and (max-height: 350px) {
+            .game,
+            .answer-board {
+                row-gap: 5px;
+            }
+
+            .hud {
+                flex-wrap: nowrap;
+            }
+
+            .hud-label {
+                display: none;
+            }
+
+            .status-row {
+                font-size: 0.72rem;
+            }
+
+            .song-counter {
+                font-size: 0.62rem;
+            }
+
+            .tile {
+                min-height: 46px;
+            }
+
+            .tile-face {
+                gap: 0;
+                padding-block: 2px;
+            }
+
+            .tile-value {
+                font-size: 0.82rem;
+                line-height: 1.1;
+            }
+
+            .year-value {
+                font-size: 1.35rem;
+            }
+
+            .controls {
+                margin-top: 2px;
+            }
+
+            .game-btn {
+                min-height: 50px;
+                gap: 2px;
+                padding: 4px;
+                font-size: 0.66rem;
+            }
+
+            .btn-icon,
+            .btn-icon svg {
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        /* "Effekte reduzieren": Dauer-Animationen aus, Platte und Equalizer bleiben */
+        .calm .aurora span,
+        .calm .brand-logo,
+        .calm .brand-title,
+        .calm .stage-frame::before,
+        .calm .vinyl-question,
+        .calm .tile-front::after,
+        .calm .game-btn.btn-highlight::after,
+        .calm .game-btn.btn-highlight .btn-icon,
+        .calm .modal-emoji {
+            animation: none;
         }
 
         /* Bewegung reduzieren, wenn gewünscht */
@@ -2168,8 +2373,11 @@
             <!-- Bühne mit Player und Vorhang -->
             <div class="stage-frame" id="stage-frame">
                 <div id="player-container">
-                    <div id="player"></div>
-                    <div id="cover" title="Tippen zum Abspielen">
+                    <!-- inert bis zum Auflösen: YouTube schreibt den Songtitel ins title-Attribut des iframes -->
+                    <div id="player-shell" inert>
+                        <div id="player"></div>
+                    </div>
+                    <div id="cover">
                         <div class="curtain curtain-left"></div>
                         <div class="curtain curtain-right"></div>
                         <div class="spotlight"></div>
@@ -2307,7 +2515,7 @@
                     aria-controls="tab-playlists"><span class="tab-emoji" aria-hidden="true">🎧</span>Playlists <span
                         class="tab-badge" id="badge-playlists">0</span></button>
                 <button class="tab" type="button" role="tab" id="tabbtn-timer" aria-selected="false"
-                    aria-controls="tab-timer"><span class="tab-emoji" aria-hidden="true">⏱️</span>Timer</button>
+                    aria-controls="tab-timer"><span class="tab-emoji" aria-hidden="true">⚙️</span>Optionen</button>
                 <button class="tab" type="button" role="tab" id="tabbtn-history" aria-selected="false"
                     aria-controls="tab-history"><span class="tab-emoji" aria-hidden="true">📜</span>Verlauf <span
                         class="tab-badge" id="badge-history">0</span></button>
@@ -2327,7 +2535,7 @@
                 </div>
             </div>
 
-            <!-- Timer Einstellungen -->
+            <!-- Optionen: Timer & Effekte -->
             <div class="tab-panel" id="tab-timer" role="tabpanel" aria-labelledby="tabbtn-timer" hidden>
                 <div class="setting-card">
                     <label class="setting-head" for="song-timer-enabled">
@@ -2366,6 +2574,19 @@
                         <button class="reset-btn" type="button" onclick="resetGameTimer()">Reset</button>
                     </div>
                 </div>
+
+                <div class="setting-card">
+                    <label class="setting-head" for="effects-reduced">
+                        <span class="switch">
+                            <input type="checkbox" id="effects-reduced">
+                            <span class="switch-track"></span>
+                        </span>
+                        <span>
+                            <span class="setting-title">✨ Effekte reduzieren</span><br>
+                            <span class="setting-desc">Ohne Konfetti und bewegten Hintergrund – schont den Akku.</span>
+                        </span>
+                    </label>
+                </div>
             </div>
 
             <!-- Verlauf -->
@@ -2385,7 +2606,7 @@
     </main>
 
     <!-- Zeit abgelaufen -->
-    <div class="modal hidden" id="gameover-modal" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+    <dialog class="modal" id="gameover-modal" aria-labelledby="gameover-title">
         <div class="modal-card">
             <div class="modal-emoji" aria-hidden="true">⏰</div>
             <h2 id="gameover-title">Zeit abgelaufen!</h2>
@@ -2395,10 +2616,10 @@
                 <button class="cta ghost" type="button" onclick="closeModal('gameover-modal')">Ohne Timer weiterspielen</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Hilfe -->
-    <div class="modal hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <dialog class="modal" id="help-modal" aria-labelledby="help-title">
         <div class="modal-card">
             <button class="modal-close" type="button" aria-label="Schließen"
                 onclick="closeModal('help-modal')">✕</button>
@@ -2410,7 +2631,7 @@
                     <li>Playlists auswählen – beliebig kombinierbar.</li>
                     <li>„Abspielen“ drücken (oder auf die Platte tippen) und genau hinhören.</li>
                     <li>Raten: Interpret, Titel und Erscheinungsjahr.</li>
-                    <li>„Auflösen“ – der Vorhang fällt, die Antwort erscheint.</li>
+                    <li>„Auflösen“ – der Vorhang öffnet sich, die Antwort erscheint.</li>
                     <li>„Nächster Song“ – und weiter geht's!</li>
                 </ol>
             </div>
@@ -2432,7 +2653,7 @@
                 </p>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Playlist Dateien laden -->
     <script>
@@ -3809,7 +4030,26 @@
         // Bewegungen reduzieren, wenn im System so eingestellt
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-        // Gespeicherte Einstellungen (Playlists & Timer)
+        // Schalter "Effekte reduzieren" im Tab Optionen
+        let effectsReduced = false;
+        const calmEffects = () => effectsReduced || reducedMotion.matches;
+
+        // Vergangene Zeit in 60-Hz-Bildern, damit Animationen auf jedem Bildschirm gleich schnell laufen
+        function createFrameClock() {
+            let last = null;
+            return {
+                step(now) {
+                    const frames = last === null ? 1 : (now - last) / (1000 / 60);
+                    last = now;
+                    return Math.min(Math.max(frames, 0), 3); // nach Pausen (Tab im Hintergrund) nicht springen
+                },
+                reset() {
+                    last = null;
+                }
+            };
+        }
+
+        // Gespeicherte Einstellungen (Playlists, Timer & Effekte)
         const STORAGE_KEY = 'ohrwurmorakel.settings.v1';
 
         function loadSettings() {
@@ -3824,6 +4064,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify({
                     playlists: [...selectedPlaylistIds],
+                    effectsReduced,
                     songTimer: {
                         enabled: document.getElementById('song-timer-enabled').checked,
                         value: document.getElementById('song-timer-slider').value
@@ -4299,7 +4540,15 @@
                 nextBtn.classList.add('btn-highlight');
             }
 
-            document.getElementById('stage-frame').classList.toggle('is-revealed', gameState === 'revealed');
+            const isRevealed = gameState === 'revealed';
+            document.getElementById('stage-frame').classList.toggle('is-revealed', isRevealed);
+            document.getElementById('player-shell').inert = !isRevealed;
+
+            // Tipp-Hinweis nur, solange ein Tippen auf die Platte etwas bewirkt
+            const cover = document.getElementById('cover');
+            const canStart = combinedPlaylist.length > 0 && (gameState === 'ready' || gameState === 'finished');
+            cover.classList.toggle('can-start', canStart);
+            cover.title = canStart ? 'Tippen zum Abspielen' : '';
             updateStageStatus();
             updateSongCounter();
         }
@@ -4990,19 +5239,21 @@
         // MODALS, VOLLBILD, TASTATUR
         // ============================================
 
+        // Zuletzt per Maus/Touch bedient? Dann soll der Fokus nicht auf Knöpfen hängen bleiben
+        let usedPointer = false;
+        document.addEventListener('pointerdown', () => { usedPointer = true; }, true);
+        document.addEventListener('keydown', () => { usedPointer = false; }, true);
+
+        // Natives <dialog>: hält den Fokus im Dialog, schließt mit Esc und gibt den Fokus danach zurück
         function openModal(id) {
             const modal = document.getElementById(id);
-            modal.classList.remove('hidden');
-            const focusTarget = modal.querySelector('button');
-            if (focusTarget) focusTarget.focus();
+            if (modal.open) return;
+            if (usedPointer && document.activeElement) document.activeElement.blur();
+            modal.showModal();
         }
 
         function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        function closeAllModals() {
-            document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+            document.getElementById(id).close();
         }
 
         function toggleFullscreen() {
@@ -5024,11 +5275,6 @@
             document.addEventListener('keydown', (e) => {
                 if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-                if (e.key === 'Escape') {
-                    closeAllModals();
-                    return;
-                }
-
                 const tag = (e.target.tagName || '').toLowerCase();
 
                 // Gehaltene Taste zählt nur einmal (auch auf fokussierten Buttons)
@@ -5038,7 +5284,7 @@
                 }
 
                 // Solange ein Dialog offen ist, keine Spiel-Kürzel
-                if (document.querySelector('.modal:not(.hidden)')) return;
+                if (document.querySelector('dialog[open]')) return;
 
                 switch (e.key) {
                     case ' ':
@@ -5079,9 +5325,6 @@
             });
 
             // Dasselbe für Timer-Schalter und Regler; per Tastatur bedient behalten sie den Fokus
-            let usedPointer = false;
-            document.addEventListener('pointerdown', () => { usedPointer = true; }, true);
-            document.addEventListener('keydown', () => { usedPointer = false; }, true);
             document.addEventListener('click', (e) => {
                 if (!usedPointer || !e.target.closest('.setting-card')) return;
                 setTimeout(() => {
@@ -5093,7 +5336,7 @@
             // Klick auf den Hintergrund schließt Dialoge
             document.querySelectorAll('.modal').forEach(modal => {
                 modal.addEventListener('click', (e) => {
-                    if (e.target === modal) modal.classList.add('hidden');
+                    if (e.target === modal) modal.close();
                 });
             });
         }
@@ -5136,10 +5379,16 @@
             }
         }
 
+        function applyEffectsSetting() {
+            document.documentElement.classList.toggle('calm', effectsReduced);
+            document.getElementById('effects-reduced').checked = effectsReduced;
+            BackgroundNotes.refresh();
+        }
+
         function initRipples() {
             document.querySelectorAll('.game-btn').forEach(btn => {
                 btn.addEventListener('pointerdown', (e) => {
-                    if (reducedMotion.matches) return;
+                    if (calmEffects()) return;
                     const rect = btn.getBoundingClientRect();
                     const ripple = document.createElement('span');
                     ripple.className = 'ripple';
@@ -5163,6 +5412,7 @@
             let boost = 1;
             let targetBoost = 1;
             let running = false;
+            const clock = createFrameClock();
 
             function resize() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -5188,14 +5438,15 @@
                 };
             }
 
-            function draw(advance) {
+            // frames = vergangene 60-Hz-Bilder, 0 zeichnet nur ein Standbild
+            function draw(frames) {
                 ctx.clearRect(0, 0, width, height);
-                boost += (targetBoost - boost) * 0.03;
+                boost += (targetBoost - boost) * (1 - Math.pow(0.97, frames));
 
                 notes.forEach(n => {
-                    if (advance) {
-                        n.y -= n.speed * boost;
-                        n.sway += n.swaySpeed * boost;
+                    if (frames > 0) {
+                        n.y -= n.speed * boost * frames;
+                        n.sway += n.swaySpeed * boost * frames;
                         if (n.y < -50) Object.assign(n, makeNote(false));
                     }
                     ctx.save();
@@ -5209,10 +5460,22 @@
                 });
             }
 
-            function loop() {
+            function loop(now) {
                 if (!running) return;
-                draw(true);
+                draw(clock.step(now));
                 requestAnimationFrame(loop);
+            }
+
+            // Animation passend zur Effekt-Einstellung starten oder anhalten
+            function refresh() {
+                if (calmEffects()) {
+                    running = false;
+                    draw(0);
+                } else if (!running) {
+                    running = true;
+                    clock.reset();
+                    requestAnimationFrame(loop);
+                }
             }
 
             function init() {
@@ -5221,19 +5484,15 @@
                 notes = Array.from({ length: count }, () => makeNote(true));
                 window.addEventListener('resize', () => {
                     resize();
-                    if (reducedMotion.matches) draw(false);
+                    if (!running) draw(0);
                 });
 
-                if (reducedMotion.matches) {
-                    draw(false);
-                } else {
-                    running = true;
-                    requestAnimationFrame(loop);
-                }
+                refresh();
             }
 
             return {
                 init,
+                refresh,
                 setBoost(on) {
                     targetBoost = on ? 3.2 : 1;
                 }
@@ -5247,6 +5506,7 @@
             const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#a855f7', '#00d1b2', '#fcd34d'];
             let particles = [];
             let running = false;
+            const clock = createFrameClock();
             let width = 0;
             let height = 0;
 
@@ -5260,8 +5520,11 @@
             }
 
             function burst(x, y, angleDeg, count = 90) {
-                if (reducedMotion.matches) return;
-                if (!running) resize();
+                if (calmEffects()) return;
+                if (!running) {
+                    resize();
+                    clock.reset();
+                }
 
                 const baseAngle = angleDeg * Math.PI / 180;
                 for (let i = 0; i < count; i++) {
@@ -5291,21 +5554,23 @@
                 }
             }
 
-            function tick() {
+            function tick(now) {
+                const frames = clock.step(now);
                 ctx.clearRect(0, 0, width, height);
                 particles = particles.filter(p => p.life < p.ttl && p.y < height + 40);
 
                 particles.forEach(p => {
-                    p.life++;
-                    p.vx *= 0.985;
-                    p.vy = p.vy * 0.985 + p.gravity;
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.rotation += p.spin;
-                    p.tilt += 0.12;
+                    const drag = Math.pow(0.985, frames);
+                    p.life += frames;
+                    p.vx *= drag;
+                    p.vy = p.vy * drag + p.gravity * frames;
+                    p.x += p.vx * frames;
+                    p.y += p.vy * frames;
+                    p.rotation += p.spin * frames;
+                    p.tilt += 0.12 * frames;
 
                     ctx.save();
-                    ctx.globalAlpha = Math.min(1, (p.ttl - p.life) / 30);
+                    ctx.globalAlpha = Math.max(0, Math.min(1, (p.ttl - p.life) / 30));
                     ctx.translate(p.x, p.y);
                     ctx.rotate(p.rotation);
                     ctx.fillStyle = p.color;
@@ -5340,6 +5605,14 @@
             initRipples();
             renderHistory();
             BackgroundNotes.init();
+            effectsReduced = loadSettings().effectsReduced === true;
+            applyEffectsSetting();
+            document.getElementById('effects-reduced').addEventListener('change', (e) => {
+                effectsReduced = e.target.checked;
+                applyEffectsSetting();
+                saveSettings();
+            });
+            reducedMotion.addEventListener('change', () => BackgroundNotes.refresh());
 
             // Tippen auf die Platte startet den Song
             document.getElementById('cover').addEventListener('click', () => {

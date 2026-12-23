@@ -22,7 +22,7 @@ git push origin main
   https://deepthoughtzero.github.io/ohrwurmorakel/
 - Alles steckt in **`index.html`** – kein Build, keine Abhängigkeiten:
   1. `<style>`: Design-Tokens (`:root`) und alle Komponenten (Bühne, Plattenspieler, Antwort-Tafeln, Buttons, Panel, Modals)
-  2. Markup: Header, Spielbereich (`.game`), Einstellungs-Panel mit Tabs (Playlists / Timer / Verlauf), Modals
+  2. Markup: Header, Spielbereich (`.game`), Einstellungs-Panel mit Tabs (Playlists / Optionen / Verlauf), Modals
   3. `<script>` mit den eingebetteten Playlists (`PLAYLISTS`)
   4. `<script>` mit der Spiellogik (YouTube IFrame API, Timer, Auflösung, Effekte)
 - Externe Ressourcen: YouTube IFrame API, Google Fonts (Poppins, Unbounded).
