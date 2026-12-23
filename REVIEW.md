@@ -194,15 +194,15 @@ Umsetzung, soweit sie vom Vorschlag abweicht oder darüber hinausgeht:
 
 Alle 957 verschiedenen Videos wurden am 23.12.2026 per oEmbed abgefragt: **955 vorhanden, 2 fehlen.** Die Zeilennummern in diesem Abschnitt beziehen sich auf `6fde1e7`.
 
-**Sollten ersetzt werden:**
+**✅ Ersetzt am 23.12.2026:**
 
-| Zeile | Song | Problem |
-|---|---|---|
-| 2499 | The Eagles – Hotel California (unplugged) | Video gelöscht (`wPpLaUMMK_M`), Song ohnehin doppelt |
-| 2950 | Heino – Das Kufsteinlied | Video gelöscht (`xUOE4HOLDfw`) |
-| 3021 | Metallica – Master of puppets (*The 80s Special*) | Video ist das ganze Album, das mit „Battery“ beginnt (`K6LA7v1PApU`) |
-| 2830 | Bob Dylan – Like a rolling stone | Coverversion der Antar Blue Band (`g1s47L8DrJ0`) |
-| 2911 | Hoffmann & Hoffmann – Himbeereis zum Frühstück | Fassung von Mickie Krause |
+| Zeile | Song | Problem | Neues Video |
+|---|---|---|---|
+| 2499 | The Eagles – Hotel California (unplugged) | Gelöscht | `C63xOnGshNM`, Jahr auf 1994 korrigiert |
+| 2950 | Heino – Das Kufsteinlied | Gelöscht | `IAp7N9ia3Wk` |
+| 3021 | Metallica – Master of puppets (*The 80s Special*) | Ganzes Album, beginnt mit „Battery“ | `6xjJ2XIbGRk`, offizielles Lyric-Video |
+| 2830 | Bob Dylan – Like a rolling stone | Coverversion der Antar Blue Band | `IwOfCgkyEj0`, offizielles Audio |
+| 2911 | Hoffmann & Hoffmann – Himbeereis zum Frühstück | Fassung von Mickie Krause | `N_2vSo-LLeU` |
 
 **Bitte anhören:**
 
@@ -212,7 +212,7 @@ Alle 957 verschiedenen Videos wurden am 23.12.2026 per oEmbed abgefragt: **955 v
 
 Die übrigen Verdachtsmeldungen des Werkzeugs sind Fehlalarme durch Schreibweisen (S.T.S., OMD, Jeanny). Album- und Cover-Uploads stuft es dagegen als „OK“ ein. **Vorschlag:** Wörter wie „full album“, „cover“ und „medley“ im Videotitel zusätzlich melden.
 
-- **oEmbed reicht als Prüfung nicht aus** · Mittel · **Prüfen:** Von 60 Videos (59 zufällig, dazu gezielt „Thunderstruck“) meldete der echte YouTube-Player bei 18 den Fehler 150. „Thunderstruck“ (`n_GFN3a0yj0`) gehört dazu, obwohl es laut oEmbed in Ordnung ist. Der Test lief von einem Server, den YouTube den USA zuordnet. Zwei der betroffenen Videos ließen sich beim direkten Aufruf laden. Ländersperren oder vorübergehende Fehler sind also möglich, für Deutschland ist das kein Beleg.
+- **oEmbed reicht als Prüfung nicht aus** · Mittel · **Prüfen:** Von 60 Videos (59 zufällig, dazu gezielt „Thunderstruck“) meldete der echte YouTube-Player bei 18 den Fehler 150. „Thunderstruck“ (`n_GFN3a0yj0`) gehört dazu, obwohl es laut oEmbed in Ordnung ist. Der Test lief von einem Server, den YouTube den USA zuordnet. Zwei der betroffenen Videos ließen sich beim direkten Aufruf laden. Ein späterer Wiederholungstest bestätigt das: Dasselbe Video meldete abwechselnd Fehler 150 und „OK“. Die Quote sagt also wenig über Deutschland aus.
 - **Vorschlag:** Einen Prüfmodus bauen, der die Videos im echten Player lädt, und ihn einmal von einem deutschen Anschluss laufen lassen. Zusätzlich könnte das Spiel übersprungene Songs lokal merken und als Liste anzeigen.
 
 ---
@@ -238,7 +238,7 @@ Die übrigen Verdachtsmeldungen des Werkzeugs sind Fehlalarme durch Schreibweise
 | Zeile | Befund |
 |---|---|
 | 2913 / 2917 | *Schlager*: „Major Tom“ und „Völlig losgelöst“ von Peter Schilling sind derselbe Song |
-| 2473 / 2499 | *SWR1 1–100*: „Hotel California“ zweimal. Die Unplugged-Fassung ist von 1994, eingetragen ist 1976 |
+| 2473 / 2499 | *SWR1 1–100*: „Hotel California“ zweimal. Die Unplugged-Fassung ist von 1994, eingetragen war 1976 (✅ korrigiert). Im Topf landet nur noch die Originalfassung |
 | 2556 / 2887 | „Ich war noch niemals in New York“: 1982 und 2001. **1982 ist richtig** |
 | 3098 / 3150 | „Live is Life“: 1985 und 1984 |
 | 2513 / 3132 | „Wackelkontakt“: 2024 und 2025 |
@@ -309,7 +309,7 @@ Keine Rechtsberatung, aber für eine öffentliche deutsche Seite relevant:
 3. **Werkzeuge:** E1 und E2, bevor die nächste Playlist entsteht. Danach W5 als GitHub Action.
 4. **Datenschutz:** F1 und F2.
 5. ~~**Komfort:** B1–B10~~ ✅
-6. **Links:** die fünf Fälle aus Abschnitt C ersetzen.
+6. ~~**Links:** fünf fehlerhafte Videos ersetzen~~ ✅
 
 ## Was gut gelöst ist
 
