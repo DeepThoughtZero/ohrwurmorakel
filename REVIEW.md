@@ -14,6 +14,8 @@ Das Spiel ist in gutem Zustand: Der normale Ablauf (Abspielen → Auflösen → 
 4. [A4](#a4) – Abgeschaltete Timer laufen weiter und beenden trotzdem die Runde.
 5. [D1](#d1) – Auf den Jahreskärtchen fehlen 1955 und 1969, dafür steht 1979 auf der falschen Seite.
 
+> **Update 23.12.2026:** A1 bis A10 sind behoben, W1 ist dabei mit erledigt. Die Befunde unten beschreiben den Stand *vor* der Korrektur, auch die Zeilennummern beziehen sich auf `6fde1e7`. Geprüft mit 41 Browser-Szenarien und nachgebauter YouTube-API, dazu ein Durchlauf mit dem echten Player bis zum Puffern. Offen: ein Test mit hörbarer Musik und mit Werbung (A3).
+
 ## So wurde geprüft
 
 | Methode | Umfang |
@@ -30,7 +32,16 @@ Nicht getestet: Safari/iOS, Firefox, echte Geräte und echte Musikwiedergabe.
 
 ---
 
-## A. Spiellogik
+## A. Spiellogik – ✅ behoben
+
+So verhält sich das Spiel jetzt an den Stellen, an denen es mehrere Möglichkeiten gab:
+
+- **Defekte Videos (A2):** Nach 5 Fehlern in Folge hält das Spiel an und bietet einen neuen Versuch an.
+- **Dubletten (A8):** Gleicher Interpret und Titel zählen als ein Song, Klammerzusätze werden ignoriert. Mit „Alle“ sind es 907 statt 1002 Songs. Die Karte „SWR1 1–100“ nennt weiter 100 Songs, im Topf liegen 99.
+- **Playlist-Wechsel (A9):** Gespieltes bleibt gespielt, ein laufender Song läuft weiter. „Keine“ beendet die Runde und beginnt von vorn.
+- **Topf leer (A9):** „Abspielen“ mischt alles neu.
+- **Auflösen ohne Anhören (A10):** Zeigt die Lösung, zählt aber nicht für Verlauf und Endstand.
+- **Gesamt-Timer abgelaufen (A10):** „Ohne Timer weiterspielen“ zeigt „Freies Spiel“ statt eines roten 00:00.
 
 ### A1
 
@@ -164,7 +175,7 @@ Jede Änderung mischt neu, springt auf Song 1 und bricht den laufenden Song ab. 
 
 ### Wartbarkeit
 
-- **W1:** `originalPlaySong`, `originalRevealSong` und `originalNextSong` sind Hüllen aus einem früheren Umbau (`4702–4762`). Zusammenführen und Zustandswechsel über eine Funktion `setGameState()` leiten. Das verhindert A2 und A4 strukturell.
+- **W1 (✅ erledigt):** `originalPlaySong`, `originalRevealSong` und `originalNextSong` sind Hüllen aus einem früheren Umbau (`4702–4762`). Zusammenführen und Zustandswechsel über eine Funktion `setGameState()` leiten. Das verhindert A2 und A4 strukturell.
 - **W2:** Toter Code: das Playlist-Polling (`3849–3870`; die Daten stehen im selben Dokument), die auskommentierte Playlist 1950–1974 (`3762–3792`) und `@keyframes toastIn` (`1795`).
 - **W3:** Emojis könnten als `icon` direkt in der Playlist stehen. Dann entfällt der zweite Pflegeort `PLAYLIST_ICONS`.
 - **W4:** `index.html` ist mit 57 KB (gzip) unkritisch. Eine Auslagerung der Playlists nach `playlists.js` würde Änderungen übersichtlicher machen, ist aber kein Muss.
@@ -174,10 +185,10 @@ Jede Änderung mischt neu, springt auf Song 1 und bricht den laufenden Song ab. 
 
 ## C. YouTube-Links
 
-> **Zwischenstand:** Die oEmbed-Prüfung aller 957 Videos läuft noch, bisher sind 149 abgefragt. Das Endergebnis wird hier ergänzt.
+> **Zwischenstand:** Die oEmbed-Prüfung aller 957 Videos läuft noch, bisher sind 830 abgefragt. Das Endergebnis wird hier ergänzt.
 
 - **Defekt (bisher):** `2499` The Eagles – Hotel California (unplugged), Video `wPpLaUMMK_M` nicht mehr vorhanden.
-- **oEmbed reicht als Prüfung nicht aus** · Mittel · **Prüfen:** Von 60 zufällig gewählten Videos meldete der echte YouTube-Player bei 18 den Fehler 150, darunter „Thunderstruck“ (`n_GFN3a0yj0`), das laut oEmbed in Ordnung ist. Der Test lief von einem Server, den YouTube den USA zuordnet. Zwei der betroffenen Videos ließen sich beim direkten Aufruf laden. Ländersperren oder vorübergehende Fehler sind also möglich, für Deutschland ist das kein Beleg.
+- **oEmbed reicht als Prüfung nicht aus** · Mittel · **Prüfen:** Von 60 Videos (59 zufällig, dazu gezielt „Thunderstruck“) meldete der echte YouTube-Player bei 18 den Fehler 150. „Thunderstruck“ (`n_GFN3a0yj0`) gehört dazu, obwohl es laut oEmbed in Ordnung ist. Der Test lief von einem Server, den YouTube den USA zuordnet. Zwei der betroffenen Videos ließen sich beim direkten Aufruf laden. Ländersperren oder vorübergehende Fehler sind also möglich, für Deutschland ist das kein Beleg.
 - **Vorschlag:** Einen Prüfmodus bauen, der die Videos im echten Player lädt, und ihn einmal von einem deutschen Anschluss laufen lassen. Zusätzlich könnte das Spiel übersprungene Songs lokal merken und als Liste anzeigen.
 
 ---
@@ -269,11 +280,11 @@ Keine Rechtsberatung, aber für eine öffentliche deutsche Seite relevant:
 
 ## Empfohlene Reihenfolge
 
-1. **Spielfehler:** A1–A4 gemeinsam umsetzen, am besten mit W1. A5 und A6 sind je ein Einzeiler.
+1. ~~**Spielfehler:** A1–A10 und W1~~ ✅
 2. **Material und Daten:** D1 neu erzeugen, D2 korrigieren, Regel für D3 festlegen.
 3. **Werkzeuge:** E1 und E2, bevor die nächste Playlist entsteht. Danach W5 als GitHub Action.
 4. **Datenschutz:** F1 und F2.
-5. **Komfort:** A7–A9, B1–B3, danach der Rest.
+5. **Komfort:** B1–B3, danach der Rest.
 
 ## Was gut gelöst ist
 
