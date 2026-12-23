@@ -3844,7 +3844,16 @@
 
         // Flag für YouTube API Bereitschaft
         let youtubeAPIReady = false;
-        let pendingVideoId = null;
+
+        // Player-Befehle funktionieren erst nach onReady
+        let playerReady = false;
+        let loadedVideoId = null;
+        let playerIsPlaying = false;
+
+        // Nach so vielen Fehlern in Folge liegt es nicht mehr an einzelnen Videos
+        const MAX_CONSECUTIVE_ERRORS = 5;
+        let consecutiveErrors = 0;
+        let playbackBlocked = false;
 
         // Robuste Playlist-Initialisierung mit Polling (für Mobile-Kompatibilität)
         let initAttempts = 0;
@@ -3881,14 +3890,11 @@
             console.log('YouTube API bereit');
             youtubeAPIReady = true;
 
-            // Falls eine Video-ID wartet, jetzt Player erstellen
-            if (pendingVideoId && combinedPlaylist.length > 0) {
-                createPlayer(pendingVideoId);
-                pendingVideoId = null;
-            }
+            loadCurrentSong();
         }
 
         function createPlayer(videoId) {
+            loadedVideoId = videoId;
             player = new YT.Player('player', {
                 height: '100%',
                 width: '100%',
@@ -3900,10 +3906,44 @@
                     'disablekb': 1
                 },
                 events: {
+                    'onReady': onPlayerReady,
                     'onError': onPlayerError,
                     'onStateChange': onPlayerStateChange
                 }
             });
+        }
+
+        function onPlayerReady() {
+            playerReady = true;
+
+            // Wurde während des Ladens weitergeschaltet, den aktuellen Song nachladen
+            const song = combinedPlaylist[currentIndex];
+            if (song && song.id !== loadedVideoId) loadCurrentSong(gameState === 'playing');
+        }
+
+        // Einzige Stelle, die Videos lädt – hält Player und currentIndex synchron
+        function loadCurrentSong(autoplay = false) {
+            const song = combinedPlaylist[currentIndex];
+            if (!song || !youtubeAPIReady) return;
+
+            if (!player) {
+                createPlayer(song.id);
+                return;
+            }
+            if (!playerReady) return; // onPlayerReady holt das nach
+
+            loadedVideoId = song.id;
+            playerIsPlaying = false;
+            if (autoplay) {
+                player.loadVideoById(song.id);
+            } else {
+                player.cueVideoById(song.id);
+            }
+        }
+
+        function resetPlaybackErrors() {
+            consecutiveErrors = 0;
+            playbackBlocked = false;
         }
 
         // Plattenspieler, Equalizer & "On Air" folgen dem echten Player-Zustand
@@ -3913,7 +3953,17 @@
             frame.classList.toggle('is-playing', isPlaying);
             frame.classList.toggle('is-buffering', event.data === YT.PlayerState.BUFFERING);
             BackgroundNotes.setBoost(isPlaying);
-            if (isPlaying) requestWakeLock();
+            playerIsPlaying = isPlaying;
+
+            if (isPlaying) {
+                requestWakeLock();
+                resetPlaybackErrors();
+                resumeTimers();
+            } else if (event.data === YT.PlayerState.BUFFERING && gameState === 'playing' && !songTimeUp) {
+                // Ladezeit soll niemandem Ratezeit kosten
+                stopSongTimer();
+                pauseGameTimer();
+            }
         }
 
         // ============================================
@@ -4052,20 +4102,11 @@
             pauseGameTimer();
             songTimeUp = false;
 
-            // Player initialisieren oder aktualisieren
+            // Player initialisieren oder aktualisieren (ohne Autoplay)
+            resetPlaybackErrors();
             if (combinedPlaylist.length > 0) {
-                if (player && player.cueVideoById) {
-                    // Player existiert bereits - cueVideoById lädt ohne Autoplay
-                    player.cueVideoById(combinedPlaylist[currentIndex].id);
-                } else if (youtubeAPIReady) {
-                    // YouTube API ist bereit, Player erstellen
-                    createPlayer(combinedPlaylist[currentIndex].id);
-                } else {
-                    // YouTube API noch nicht bereit, Video-ID merken
-                    pendingVideoId = combinedPlaylist[currentIndex].id;
-                    console.log('YouTube API noch nicht bereit, warte...');
-                }
-            } else if (player && player.stopVideo) {
+                loadCurrentSong();
+            } else if (playerReady) {
                 player.stopVideo();
             }
 
@@ -4116,6 +4157,21 @@
                 console.warn(`⚠️ Video nicht verfügbar – YouTube-Fehlercode ${event.data}: ${errorMsg}`);
             }
 
+            // Ist die Lösung schon zu sehen, bleibt sie stehen
+            if (gameState === 'revealed') return;
+
+            consecutiveErrors++;
+            if (consecutiveErrors >= MAX_CONSECUTIVE_ERRORS) {
+                console.error(`${consecutiveErrors} Videos in Folge nicht abspielbar – automatisches Überspringen angehalten.`);
+                stopSongTimer();
+                pauseGameTimer();
+                playbackBlocked = true;
+                gameState = 'ready';
+                updateButtonHighlight();
+                updateTimerDisplay();
+                return;
+            }
+
             // Unbemerkt zum nächsten Song wechseln (Details nur in der Konsole)
             console.info('   → Überspringe automatisch zum nächsten Song.');
             skipToNextSong();
@@ -4130,33 +4186,14 @@
             hideSolution();
             songTimeUp = false;
 
-            // Lade neuen Song
-            if (player && player.loadVideoById) {
-                // Nur automatisch abspielen, wenn der Benutzer bereits einmal gestartet hat
-                if (userHasStartedPlaying) {
-                    player.loadVideoById(combinedPlaylist[currentIndex].id);
+            // Der Ersatz-Song bekommt die volle Lied-Zeit, sobald er wirklich läuft
+            pauseGameTimer();
+            armSongTimer();
 
-                    // Kurz warten bis Video geladen, dann abspielen
-                    setTimeout(() => {
-                        if (player && player.playVideo) {
-                            player.playVideo();
-                            gameState = 'playing';
-                            updateButtonHighlight();
-                            // Der Ersatz-Song bekommt die volle Lied-Zeit
-                            startSongTimer();
-                            startGameTimer();
-                        }
-                    }, 500);
-                } else {
-                    // Beim ersten Start nur laden, nicht abspielen
-                    player.cueVideoById(combinedPlaylist[currentIndex].id);
-                    gameState = 'ready';
-                    updateButtonHighlight();
-                }
-            } else {
-                gameState = 'ready';
-                updateButtonHighlight();
-            }
+            // Nur weiterspielen, wenn gerade ein Song lief – sonst wartet er auf "Abspielen"
+            loadCurrentSong(gameState === 'playing');
+            updateButtonHighlight();
+            updateTimerDisplay();
         }
 
 
@@ -4201,6 +4238,8 @@
 
             if (combinedPlaylist.length === 0) {
                 text = 'Wähle mindestens eine Playlist 🎧';
+            } else if (playbackBlocked) {
+                text = '⚠️ Videos nicht abspielbar – nochmal „Abspielen“ drücken';
             } else if (gameState === 'playing') {
                 text = songTimeUp ? '⏰ Zeit um – wer weiß es?' : 'Hör genau hin …';
             } else if (gameState === 'revealed') {
@@ -4210,7 +4249,7 @@
             }
 
             status.textContent = text;
-            status.classList.toggle('alert', songTimeUp && gameState === 'playing');
+            status.classList.toggle('alert', playbackBlocked || (songTimeUp && gameState === 'playing'));
         }
 
         function updateSongCounter() {
@@ -4504,14 +4543,23 @@
             }
         }
 
-        // Start song timer
-        function startSongTimer() {
+        // Lied-Timer auf volle Zeit stellen – er läuft erst los, wenn Musik zu hören ist
+        function armSongTimer() {
             stopSongTimer();
-
-            if (!isSongTimerEnabled()) return;
-
             songTimeRemaining = getSongTimerDuration();
-            updateTimerDisplay();
+        }
+
+        // Timer laufen lassen, falls gerade wirklich ein Song gespielt wird
+        function resumeTimers() {
+            if (gameState !== 'playing') return;
+            if (playerIsPlaying && !songTimeUp) startSongTimer();
+            // Nach Ablauf der Lied-Zeit wird weiter gerätselt, der Gesamt-Timer läuft also mit
+            if (playerIsPlaying || songTimeUp) startGameTimer();
+        }
+
+        // Start/Resume song timer
+        function startSongTimer() {
+            if (!isSongTimerEnabled() || songTimerInterval || songTimeRemaining <= 0) return;
 
             songTimerInterval = setInterval(() => {
                 songTimeRemaining--;
@@ -4550,7 +4598,7 @@
 
         // Start/Resume game timer
         function startGameTimer() {
-            if (!isGameTimerEnabled() || !gameTimerPaused) return;
+            if (!isGameTimerEnabled() || !gameTimerPaused || gameTimeRemaining <= 0) return;
 
             gameTimerPaused = false;
 
@@ -4587,12 +4635,18 @@
             pauseGameTimer();
         }
 
-        // Reset game timer
-        function resetGameTimer() {
+        // Gesamt-Timer auf Anfang stellen (steht danach)
+        function rewindGameTimer() {
             pauseGameTimer();
             gameTimeRemaining = getGameTimerDuration();
             revealsSinceTimerReset = 0;
             updateTimerDisplay();
+        }
+
+        // Reset-Button: läuft gerade ein Song, zählt der Timer sofort weiter
+        function resetGameTimer() {
+            rewindGameTimer();
+            resumeTimers();
         }
 
         function showGameOver() {
@@ -4605,7 +4659,7 @@
         }
 
         function restartGameTimer() {
-            resetGameTimer();
+            rewindGameTimer();
             closeModal('gameover-modal');
         }
 
@@ -4674,6 +4728,12 @@
 
             // Checkbox handlers
             document.getElementById('song-timer-enabled').addEventListener('change', () => {
+                if (!isSongTimerEnabled()) {
+                    stopSongTimer();
+                } else if (!songTimeUp) {
+                    armSongTimer();
+                    resumeTimers();
+                }
                 updateTimerVisibility();
                 updateTimerDisplay();
                 saveSettings();
@@ -4682,6 +4742,9 @@
             document.getElementById('game-timer-enabled').addEventListener('change', () => {
                 if (isGameTimerEnabled()) {
                     gameTimeRemaining = getGameTimerDuration();
+                    resumeTimers();
+                } else {
+                    pauseGameTimer();
                 }
                 updateTimerVisibility();
                 updateTimerDisplay();
@@ -4695,69 +4758,65 @@
         }
 
         // ============================================
-        // MODIFIED GAME FUNCTIONS (Timer Integration)
+        // SPIELABLAUF: Abspielen, Auflösen, Nächster Song
         // ============================================
 
-        // Wrap original playSong with timer logic
-        const originalPlaySong = function () {
-            if (player && player.playVideo && combinedPlaylist.length > 0) {
-                userHasStartedPlaying = true; // Benutzer hat zum ersten Mal "Abspielen" gedrückt
-                player.playVideo();
-                gameState = 'playing';
-                songTimeUp = false;
-                updateButtonHighlight();
-            }
-        };
-
         function playSong() {
-            originalPlaySong();
-            if (gameState === 'playing') {
-                startSongTimer();
-                startGameTimer();
+            if (!playerReady || combinedPlaylist.length === 0) return;
+
+            userHasStartedPlaying = true;
+
+            // Läuft der Song schon, behält der Lied-Timer seinen Stand
+            const isNewRound = gameState !== 'playing' || songTimeUp;
+            gameState = 'playing';
+            songTimeUp = false;
+            if (isNewRound) armSongTimer();
+
+            if (playbackBlocked) {
+                resetPlaybackErrors();
+                loadCurrentSong(true);
+            } else {
+                player.playVideo();
             }
-        }
 
-        // Wrap original revealSong with timer logic
-        const originalRevealSong = function () {
-            if (combinedPlaylist.length === 0) return;
-
-            // Vorhang auf, Antwort-Tafeln umdrehen
-            showSolution(combinedPlaylist[currentIndex]);
-
-            gameState = 'revealed';
+            // Die Timer starten in onPlayerStateChange – oder sofort, wenn die Musik noch läuft
+            resumeTimers();
             updateButtonHighlight();
-        };
+            updateTimerDisplay();
+        }
 
         function revealSong() {
             stopSongTimer();
             pauseGameTimer();
-            originalRevealSong();
+
+            if (combinedPlaylist.length > 0) {
+                // Vorhang auf, Antwort-Tafeln umdrehen
+                showSolution(combinedPlaylist[currentIndex]);
+                gameState = 'revealed';
+                updateButtonHighlight();
+            }
+
             updateTimerDisplay();
         }
 
-        // Wrap original nextSong with timer logic
-        const originalNextSong = function () {
-            if (combinedPlaylist.length === 0) return;
-
-            currentIndex = (currentIndex + 1) % combinedPlaylist.length;
-
-            // Reset UI
-            hideSolution();
-            songTimeUp = false;
-
-            // Lade neuen Song, aber pausiere erst mal (wegen Browser-Richtlinien)
-            if (player && player.loadVideoById) {
-                player.loadVideoById(combinedPlaylist[currentIndex].id);
-                player.stopVideo();
-            }
-
-            gameState = 'ready';
-            updateButtonHighlight();
-        };
-
         function nextSong() {
             stopSongTimer();
-            originalNextSong();
+            pauseGameTimer();
+
+            if (combinedPlaylist.length > 0) {
+                currentIndex = (currentIndex + 1) % combinedPlaylist.length;
+
+                // Reset UI
+                hideSolution();
+                songTimeUp = false;
+                gameState = 'ready';
+
+                // Neuen Song nur bereitlegen, gestartet wird mit "Abspielen"
+                resetPlaybackErrors();
+                loadCurrentSong();
+                updateButtonHighlight();
+            }
+
             updateTimerDisplay();
         }
 
